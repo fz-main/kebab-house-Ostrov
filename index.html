@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kebab House | Nejlepší kebab v Ostrově</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f0b07;
+            color: #fff2e6;
+            overflow-x: hidden;
+        }
+        /* ФИКСИРОВАННЫЙ АНИМИРОВАННЫЙ ФОН (кебаб-ингредиенты) */
+        #kebab-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.45;
+        }
+        .site-content {
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(1px);
+        }
+        /* АНИМАЦИЯ ОТКРЫТИЯ — вращающийся кебаб + специи */
+        .intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1f160f;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.2s ease;
+            pointer-events: none;
+        }
+        .intro-overlay.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .kebab-loader {
+            text-align: center;
+            animation: kebabSpin 1.3s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+        }
+        .kebab-loader span {
+            font-size: 110px;
+            display: inline-block;
+            filter: drop-shadow(0 0 15px #f7b32b);
+        }
+        .kebab-loader p {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #ffcc88, #ff8c42);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 20px;
+        }
+        @keyframes kebabSpin {
+            0% { transform: rotate(0deg) scale(0.2); opacity: 0; filter: blur(10px);}
+            40% { transform: rotate(720deg) scale(1.2); opacity: 1; filter: blur(0);}
+            100% { transform: rotate(1080deg) scale(0.7); opacity: 0; visibility: hidden;}
+        }
+        /* НАВИГАЦИЯ */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 5%;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid #e68a2e;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .logo {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffd966, #ff8c42);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .lang-switch {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .lang-btn {
+            background: none;
+            border: 1px solid #e68a2e;
+            color: #ffcd94;
+            padding: 5px 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: 0.2s;
+            font-size: 13px;
+        }
+        .lang-btn.active, .lang-btn:hover {
+            background: #e68a2e;
+            color: #0f0b07;
+            border-color: #e68a2e;
+        }
+        section {
+            padding: 80px 6%;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: clamp(3rem, 9vw, 5rem);
+            font-weight: 900;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ffffff, #ffa559);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .rating {
+            display: inline-flex;
+            gap: 12px;
+            align-items: center;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            padding: 8px 22px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+        }
+        .stars {
+            color: #ffaa33;
+            font-size: 1.4rem;
+            letter-spacing: 3px;
+        }
+        .price-badge {
+            background: #b35f1acc;
+            border-radius: 50px;
+            padding: 4px 16px;
+            font-weight: bold;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 650px;
+            margin: 20px 0;
+        }
+        .btn {
+            background: #e68a2e;
+            border: none;
+            padding: 14px 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            border-radius: 50px;
+            color: #0f0b07;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 25px #e68a2e;
+            background: #ff9f4a;
+        }
+        .info-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            background: rgba(0,0,0,0.6);
+            padding: 18px 28px;
+            border-radius: 60px;
+            margin-top: 35px;
+            font-size: 0.9rem;
+        }
+        .grid-3, .menu-grid, .assort-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 35px;
+            margin-top: 45px;
+        }
+        .card {
+            background: rgba(30, 22, 16, 0.8);
+            backdrop-filter: blur(8px);
+            padding: 28px 20px;
+            border-radius: 36px;
+            border: 1px solid rgba(230, 138, 46, 0.5);
+            transition: 0.25s;
+            text-align: center;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: #e68a2e;
+            background: rgba(0, 0, 0, 0.85);
+        }
+        .card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+            color: #ffbc77;
+        }
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .review-card {
+            text-align: left;
+            border-left: 5px solid #e68a2e;
+        }
+        .review-name {
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #ffcf9a;
+        }
+        @media (max-width: 720px) {
+            section { padding: 50px 5%;}
+            .section-title { font-size: 1.9rem;}
+            .navbar { flex-direction: column; gap: 12px; }
+            .info-row { flex-direction: column; align-items: center; gap: 12px; border-radius: 35px; }
+        }
+        footer {
+            text-align: center;
+            padding: 35px 20px;
+            border-top: 1px solid rgba(230,138,46,0.5);
+            background: #080604;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="kebab-bg"></canvas>
+
+<!-- Анимация открытия -->
+<div class="intro-overlay" id="introOverlay">
+    <div class="kebab-loader">
+        <span>🥙🔥</span>
+        <p>KEBAB HOUSE</p>
+    </div>
+</div>
+
+<div class="site-content" style="opacity:0; transition: opacity 1s ease;">
+    <div class="navbar">
+        <div class="logo">🌯 KEBAB HOUSE 🥙</div>
+        <div class="lang-switch">
+            <button class="lang-btn active" data-lang="cz">ČESKY</button>
+            <button class="lang-btn" data-lang="en">ENGLISH</button>
+            <button class="lang-btn" data-lang="de">DEUTSCH</button>
+            <button class="lang-btn" data-lang="ru">РУССКИЙ</button>
+        </div>
+    </div>
+
+    <!-- HERO секция -->
+    <section class="hero">
+        <div class="rating">
+            <span class="stars">★★★★½</span> <span data-i18n="rating_text">4.5 (596 recenzí)</span>
+            <span class="price-badge" data-i18n="price_range">100–200 Kč</span>
+        </div>
+        <h1 data-i18n="hero_title">Kebab House</h1>
+        <p data-i18n="hero_desc">Nejlepší kebab a durum v Ostrově. Čerstvé ingredience, poctivá porce, přátelská obsluha.</p>
+        <button class="btn" data-i18n="hero_btn">Objednat online</button>
+        <div class="info-row">
+            <span>📍 Jáchymovská 210, 363 01 Ostrov</span>
+            <span>⏱️ <span data-i18n="hours">So–Čt 10:00–21:00 | Pá zavřeno</span></span>
+            <span>📞 774 160 868</span>
+            <span>🥡 <span data-i18n="takeaway">Výdej i rozvoz</span></span>
+        </div>
+    </section>
+
+    <!-- VÝHODY -->
+    <section id="advantages">
+        <h2 class="section-title" data-i18n="adv_title">Proč Kebab House?</h2>
+        <div class="grid-3">
+            <div class="card"><h3>🥩</h3><h3 data-i18n="adv1_title">Kvalitní maso</h3><p data-i18n="adv1_desc">Hovězí, kuřecí – marinované dle originální receptury.</p></div>
+            <div class="card"><h3>🌯</h3><h3 data-i18n="adv2_title">Legendární durum</h3><p data-i18n="adv2_desc">„Nejlepší durum za 38 let“ – Mario Epp.</p></div>
+            <div class="card"><h3>⚡</h3><h3 data-i18n="adv3_title">Rychlý servis</h3><p data-i18n="adv3_desc">Čekání jen pár minut, ideální na rychlý oběd.</p></div>
+        </div>
+    </section>
+
+    <!-- MENU / NEJOBLÍBENĚJŠÍ JÍDLA -->
+    <section id="menu">
+        <h2 class="section-title" data-i18n="menu_title">Naše top jídla</h2>
+        <div class="menu-grid">
+            <div class="card"><h3 data-i18n="dish1">Velký Kebab 🌯</h3><p data-i18n="dish1_desc">Tortilla, maso, čerstvá zelenina, omáčka dle výběru.</p><span>135 Kč</span></div>
+            <div class="card"><h3 data-i18n="dish2">Durum Special 🥙</h3><p data-i18n="dish2_desc">Pšeničná placka, dvojité maso, sýr, grilovaná zelenina.</p><span>165 Kč</span></div>
+            <div class="card"><h3 data-i18n="dish3">Pizza Libanon 🍕</h3><p data-i18n="dish3_desc">Tenké těsto, mleté maso, cibule, rajčata, bylinky.</p><span>189 Kč</span></div>
+            <div class="card"><h3 data-i18n="dish4">Döner Box 🍟</h3><p data-i18n="dish4_desc">Hranolky, maso, sýr, omáčka – mleté i kusové.</p><span>145 Kč</span></div>
+        </div>
+    </section>
+
+    <!-- RECENZE Z GOOGLE (reálné) -->
+    <section id="reviews">
+        <h2 class="section-title" data-i18n="reviews_title">Co říkají lidé</h2>
+        <div class="grid-3">
+            <div class="card review-card"><div class="review-name">⭐ Mario Epp</div><p data-i18n="rev1">"By far, the best (!) Durum ever in 38 years. 100% we will come back."</p></div>
+            <div class="card review-card"><div class="review-name">⭐ Tiwai Ishibashi</div><p data-i18n="rev2">"Great tasting kebabs! The people working there are really nice. Best place in Ostrov for a kebab."</p></div>
+            <div class="card review-card"><div class="review-name">⭐ Влада К</div><p data-i18n="rev3">"Ели денер бокс и пиццу, остались довольны. Быстрый сервис и вкусно, нормальная цена."</p></div>
+        </div>
+        <div class="section-sub" style="margin-top:20px;">📋 <span data-i18n="more_reviews">Dalších 593 recenzí → 4.5 ⭐ na Google</span></div>
+    </section>
+
+    <!-- ASSORTMENT / DOPLŇKY -->
+    <section id="assortment">
+        <h2 class="section-title" data-i18n="assort_title">Přidejte si k jídlu</h2>
+        <div class="assort-grid">
+            <div class="card"><span>🍟</span><h3 data-i18n="ass1">Hranolky & omáčka</h3><p data-i18n="ass1_desc">Domácí hranolky, česneková, sýrová, pikantní omáčka.</p></div>
+            <div class="card"><span>🥤</span><h3 data-i18n="ass2">Nápoje</h3><p data-i18n="ass2_desc">Cola, džusy, minerálka, ayran, čaj.</p></div>
+            <div class="card"><span>🥗</span><h3 data-i18n="ass3">Salát & falafel</h3><p data-i18n="ass3_desc">Osvěžující salát, falafel koule pro vegetariány.</p></div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© KEBAB HOUSE — Jáchymovská 210, Ostrov nad Ohří (vedle Asia Market)</p>
+        <p>📞 774 160 868 | 🥙 Otevřeno So–Čt 10–21, Pá zavřeno</p>
+        <p style="margin-top:6px; font-size:13px;">💥 Nejlepší hodnocení v regionu: 4.5 ⭐ z 596 recenzí</p>
+    </footer>
+</div>
+
+<script>
+    // ========= 1. FIXED ANIMATED BACKGROUND (ingredience) =========
+    const canvas = document.getElementById('kebab-bg');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let particles = [];
+    const PARTICLE_COUNT = 50;
+
+    class KebabItem {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = 18 + Math.random() * 38;
+            this.speedX = (Math.random() - 0.5) * 0.4;
+            this.speedY = (Math.random() - 0.5) * 0.3;
+            this.items = ["🥩", "🌯", "🥙", "🍅", "🥬", "🧅", "🧄", "🌶️", "🍟", "🧀"];
+            this.icon = this.items[Math.floor(Math.random() * this.items.length)];
+            this.alpha = 0.2 + Math.random() * 0.4;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x < -80) this.x = canvas.width + 80;
+            if (this.x > canvas.width + 80) this.x = -80;
+            if (this.y < -80) this.y = canvas.height + 80;
+            if (this.y > canvas.height + 80) this.y = -80;
+        }
+        draw() {
+            ctx.font = `${this.size}px "Segoe UI Emoji"`;
+            ctx.globalAlpha = this.alpha;
+            ctx.fillText(this.icon, this.x, this.y);
+            ctx.globalAlpha = 1;
+        }
+    }
+
+    function initBg() {
+        for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new KebabItem());
+    }
+    function animateBg() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animateBg);
+    }
+    initBg();
+    animateBg();
+
+    // ========= 2. INTRO ANIMATION =========
+    const overlay = document.getElementById('introOverlay');
+    const content = document.querySelector('.site-content');
+    setTimeout(() => {
+        overlay.classList.add('hide');
+        content.style.opacity = '1';
+    }, 1500);
+
+    // ========= 3. MULTILANGUAGE =========
+    const translations = {
+        cz: {
+            rating_text: "4.5 (596 recenzí)",
+            price_range: "100–200 Kč",
+            hero_title: "Kebab House",
+            hero_desc: "Nejlepší kebab a durum v Ostrově. Čerstvé ingredience, poctivá porce, přátelská obsluha.",
+            hero_btn: "Objednat online",
+            hours: "So–Čt 10:00–21:00 | Pá zavřeno",
+            takeaway: "Výdej i rozvoz",
+            adv_title: "Proč Kebab House?",
+            adv1_title: "Kvalitní maso",
+            adv1_desc: "Hovězí, kuřecí – marinované dle originální receptury.",
+            adv2_title: "Legendární durum",
+            adv2_desc: "„Nejlepší durum za 38 let“ – Mario Epp.",
+            adv3_title: "Rychlý servis",
+            adv3_desc: "Čekání jen pár minut, ideální na rychlý oběd.",
+            menu_title: "Naše top jídla",
+            dish1: "Velký Kebab 🌯",
+            dish1_desc: "Tortilla, maso, čerstvá zelenina, omáčka dle výběru.",
+            dish2: "Durum Special 🥙",
+            dish2_desc: "Pšeničná placka, dvojité maso, sýr, grilovaná zelenina.",
+            dish3: "Pizza Libanon 🍕",
+            dish3_desc: "Tenké těsto, mleté maso, cibule, rajčata, bylinky.",
+            dish4: "Döner Box 🍟",
+            dish4_desc: "Hranolky, maso, sýr, omáčka – mleté i kusové.",
+            reviews_title: "Co říkají lidé",
+            rev1: "By far, the best (!) Durum ever in 38 years. 100% we will come back.",
+            rev2: "Great tasting kebabs! The people working there are really nice. Best place in Ostrov for a kebab.",
+            rev3: "Ели денер бокс и пиццу, остались довольны. Быстрый сервис и вкусно, нормальная цена.",
+            more_reviews: "Dalších 593 recenzí → 4.5 ⭐ na Google",
+            assort_title: "Přidejte si k jídlu",
+            ass1: "Hranolky & omáčka",
+            ass1_desc: "Domácí hranolky, česneková, sýrová, pikantní omáčka.",
+            ass2: "Nápoje",
+            ass2_desc: "Cola, džusy, minerálka, ayran, čaj.",
+            ass3: "Salát & falafel",
+            ass3_desc: "Osvěžující salát, falafel koule pro vegetariány."
+        },
+        en: {
+            rating_text: "4.5 (596 reviews)",
+            price_range: "100–200 Kč",
+            hero_title: "Kebab House",
+            hero_desc: "Best kebab & durum in Ostrov. Fresh ingredients, honest portions, friendly staff.",
+            hero_btn: "Order online",
+            hours: "Sat–Thu 10am–9pm | Fri closed",
+            takeaway: "Takeaway & delivery",
+            adv_title: "Why Kebab House?",
+            adv1_title: "Quality meat",
+            adv1_desc: "Beef, chicken – marinated with original recipe.",
+            adv2_title: "Legendary durum",
+            adv2_desc: "The best durum in 38 years – Mario Epp.",
+            adv3_title: "Fast service",
+            adv3_desc: "Just minutes waiting, perfect for quick lunch.",
+            menu_title: "Our top dishes",
+            dish1: "Big Kebab 🌯",
+            dish1_desc: "Tortilla, meat, fresh veggies, sauce of your choice.",
+            dish2: "Durum Special 🥙",
+            dish2_desc: "Wheat wrap, double meat, cheese, grilled veggies.",
+            dish3: "Pizza Libanon 🍕",
+            dish3_desc: "Thin crust, minced meat, onion, tomatoes, herbs.",
+            dish4: "Döner Box 🍟",
+            dish4_desc: "Fries, meat, cheese, sauce – minced or sliced.",
+            reviews_title: "What people say",
+            rev1: "By far, the best (!) Durum ever in 38 years. 100% we will come back.",
+            rev2: "Great tasting kebabs! The people working there are really nice. Best place in Ostrov for a kebab.",
+            rev3: "We had döner box and pizza, were satisfied. Fast service, tasty, fair price.",
+            more_reviews: "593 more reviews → 4.5 ⭐ on Google",
+            assort_title: "Add to your meal",
+            ass1: "Fries & sauce",
+            ass1_desc: "Homemade fries, garlic, cheese, spicy sauce.",
+            ass2: "Beverages",
+            ass2_desc: "Cola, juices, mineral water, ayran, tea.",
+            ass3: "Salad & falafel",
+            ass3_desc: "Fresh salad, falafel balls for vegetarians."
+        },
+        de: {
+            rating_text: "4.5 (596 Bewertungen)",
+            price_range: "100–200 Kč",
+            hero_title: "Kebab House",
+            hero_desc: "Bester Kebab & Durum in Ostrov. Frische Zutaten, ordentliche Portionen, freundliches Personal.",
+            hero_btn: "Online bestellen",
+            hours: "Sa–Do 10–21 Uhr | Fr geschlossen",
+            takeaway: "Abholung & Lieferung",
+            adv_title: "Warum Kebab House?",
+            adv1_title: "Qualitätsfleisch",
+            adv1_desc: "Rind, Hähnchen – nach Originalrezept mariniert.",
+            adv2_title: "Legendärer Durum",
+            adv2_desc: "Der beste Durum seit 38 Jahren – Mario Epp.",
+            adv3_title: "Schneller Service",
+            adv3_desc: "Nur wenige Minuten Wartezeit, ideal für schnelles Mittagessen.",
+            menu_title: "Unsere Top-Gerichte",
+            dish1: "Großer Kebab 🌯",
+            dish1_desc: "Tortilla, Fleisch, frisches Gemüse, Sauce nach Wahl.",
+            dish2: "Durum Special 🥙",
+            dish2_desc: "Weizenfladen, doppelt Fleisch, Käse, gegrilltes Gemüse.",
+            dish3: "Pizza Libanon 🍕",
+            dish3_desc: "Dünner Teig, Hackfleisch, Zwiebeln, Tomaten, Kräuter.",
+            dish4: "Döner Box 🍟",
+            dish4_desc: "Pommes, Fleisch, Käse, Sauce – gehackt oder geschnitten.",
+            reviews_title: "Was die Leute sagen",
+            rev1: "Mit Abstand der beste Durum seit 38 Jahren. 100% wir kommen wieder.",
+            rev2: "Großartiger Kebab! Das Personal ist wirklich nett. Bester Ort in Ostrov für Kebab.",
+            rev3: "Wir hatten Döner Box und Pizza, waren zufrieden. Schneller Service, lecker, fairer Preis.",
+            more_reviews: "593 weitere Bewertungen → 4.5 ⭐ auf Google",
+            assort_title: "Fügen Sie Ihrer Mahlzeit hinzu",
+            ass1: "Pommes & Sauce",
+            ass1_desc: "Hausgemachte Pommes, Knoblauch-, Käse-, scharfe Sauce.",
+            ass2: "Getränke",
+            ass2_desc: "Cola, Säfte, Mineralwasser, Ayran, Tee.",
+            ass3: "Salat & Falafel",
+            ass3_desc: "Frischer Salat, Falafel-Bällchen für Vegetarier."
+        },
+        ru: {
+            rating_text: "4.5 (596 отзывов)",
+            price_range: "100–200 Kč",
+            hero_title: "Kebab House",
+            hero_desc: "Лучший кебаб и дюрум в Острове. Свежие ингредиенты, честные порции, приветливый персонал.",
+            hero_btn: "Заказать онлайн",
+            hours: "Сб–Чт 10–21 | Пт закрыто",
+            takeaway: "Навынос и доставка",
+            adv_title: "Почему Kebab House?",
+            adv1_title: "Качественное мясо",
+            adv1_desc: "Говядина, курица – маринуются по оригинальному рецепту.",
+            adv2_title: "Легендарный дюрум",
+            adv2_desc: "Лучший дюрум за 38 лет – Mario Epp.",
+            adv3_title: "Быстрое обслуживание",
+            adv3_desc: "Ожидание всего пару минут, идеально для быстрого обеда.",
+            menu_title: "Наши топ блюда",
+            dish1: "Большой кебаб 🌯",
+            dish1_desc: "Тортилья, мясо, свежие овощи, соус на выбор.",
+            dish2: "Дюрум Special 🥙",
+            dish2_desc: "Пшеничная лепёшка, двойное мясо, сыр, гриль-овощи.",
+            dish3: "Пицца Ливан 🍕",
+            dish3_desc: "Тонкое тесто, фарш, лук, помидоры, травы.",
+            dish4: "Дёнер бокс 🍟",
+            dish4_desc: "Картошка фри, мясо, сыр, соус – рубленое или слоёное.",
+            reviews_title: "Что говорят люди",
+            rev1: "Лучший дюрум за 38 лет. Вернёмся на 100%.",
+            rev2: "Отличный вкус кебаба! Персонал очень милый. Лучшее место в Острове для кебаба.",
+            rev3: "Ели денер бокс и пиццу, остались довольны. Быстрый сервис и вкусно, нормальная цена.",
+            more_reviews: "Ещё 593 отзыва → 4.5 ⭐ на Google",
+            assort_title: "Добавьте к еде",
+            ass1: "Картошка фри & соус",
+            ass1_desc: "Домашняя картошка, чесночный, сырный, острый соус.",
+            ass2: "Напитки",
+            ass2_desc: "Кола, соки, минералка, айран, чай.",
+            ass3: "Салат & фалафель",
+            ass3_desc: "Свежий салат, шарики фалафеля для вегетарианцев."
+        }
+    };
+
+    let currentLang = localStorage.getItem('kebabLang') || 'cz';
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('kebabLang', lang);
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (translations[lang] && translations[lang][key] !== undefined) {
+                el.innerHTML = translations[lang][key];
+            }
+        });
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang')));
+    });
+    setLanguage(currentLang);
+</script>
+</body>
+</html>
